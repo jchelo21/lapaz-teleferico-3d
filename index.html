@@ -752,12 +752,139 @@ function createStationTextures() {
   };
 }
 
+
+function createChaletFacadeTextures() {
+  const size = 256;
+  const r = seededRandom(4411);
+  const alb = makeCanvas(size, size);
+  const bmp = makeCanvas(size, size);
+  const emi = makeCanvas(size, size);
+
+  alb.ctx.fillStyle = "#f3eadc";
+  alb.ctx.fillRect(0, 0, size, size);
+  bmp.ctx.fillStyle = "#8a8a8a";
+  bmp.ctx.fillRect(0, 0, size, size);
+  emi.ctx.fillStyle = "#000000";
+  emi.ctx.fillRect(0, 0, size, size);
+
+  for (let i = 0; i < 900; i++) {
+    const x = r() * size;
+    const y = r() * size;
+    const v = 220 + Math.floor(r() * 30);
+    alb.ctx.fillStyle = "rgba(" + v + "," + (v - 8) + "," + (v - 18) + ",0.18)";
+    alb.ctx.fillRect(x, y, 2 + r() * 3, 2 + r() * 3);
+  }
+
+  alb.ctx.fillStyle = "#b7aa9a";
+  alb.ctx.fillRect(0, size - 28, size, 28);
+  bmp.ctx.fillStyle = "#6e6e6e";
+  bmp.ctx.fillRect(0, size - 28, size, 28);
+  for (let x = 0; x < size; x += 22) {
+    alb.ctx.strokeStyle = "rgba(90,78,66,0.45)";
+    alb.ctx.strokeRect(x + 1, size - 26, 20, 24);
+  }
+
+  alb.ctx.fillStyle = "#5a3b28";
+  alb.ctx.fillRect(0, 0, size, 10);
+  alb.ctx.fillRect(0, 118, size, 8);
+  alb.ctx.fillRect(0, 0, 9, size);
+  alb.ctx.fillRect(size - 9, 0, 9, size);
+  alb.ctx.fillRect(124, 0, 8, size);
+  bmp.ctx.fillStyle = "#3a3a3a";
+  bmp.ctx.fillRect(0, 0, size, 10);
+  bmp.ctx.fillRect(0, 118, size, 8);
+
+  const windows = [
+    [28, 28, 36, 42],
+    [78, 28, 36, 42],
+    [150, 28, 36, 42],
+    [198, 28, 32, 42],
+    [30, 146, 40, 48],
+    [84, 146, 34, 48],
+    [154, 146, 40, 48],
+    [204, 150, 28, 42],
+  ];
+  for (const [wx, wy, ww, wh] of windows) {
+    alb.ctx.fillStyle = "#4a3224";
+    alb.ctx.fillRect(wx - 4, wy - 4, ww + 8, wh + 8);
+    alb.ctx.fillStyle = "#2c3844";
+    alb.ctx.fillRect(wx, wy, ww, wh);
+    alb.ctx.fillStyle = "#d7c4a4";
+    alb.ctx.fillRect(wx - 5, wy + wh + 3, ww + 10, 5);
+    alb.ctx.fillStyle = "#6b4a32";
+    alb.ctx.fillRect(wx + ww * 0.5 - 1.2, wy, 2.4, wh);
+    alb.ctx.fillRect(wx, wy + wh * 0.5 - 1.2, ww, 2.4);
+    bmp.ctx.fillStyle = "#2a2a2a";
+    bmp.ctx.fillRect(wx, wy, ww, wh);
+
+    if (r() > 0.22) {
+      emi.ctx.fillStyle = r() > 0.18 ? "#ffd089" : "#ffe2b0";
+      emi.ctx.fillRect(wx + 2, wy + 2, ww - 4, wh - 4);
+      emi.ctx.fillStyle = "#000000";
+      emi.ctx.fillRect(wx + ww * 0.5 - 1.2, wy, 2.4, wh);
+      emi.ctx.fillRect(wx, wy + wh * 0.5 - 1.2, ww, 2.4);
+    }
+  }
+
+  return {
+    map: finalizeTexture(alb.canvas, { srgb: true }),
+    bumpMap: finalizeTexture(bmp.canvas, { srgb: false }),
+    emissiveMap: finalizeTexture(emi.canvas, { srgb: true }),
+  };
+}
+
+function createClayTileTextures() {
+  const size = 256;
+  const r = seededRandom(5522);
+  const alb = makeCanvas(size, size);
+  const bmp = makeCanvas(size, size);
+  alb.ctx.fillStyle = "#a24a32";
+  alb.ctx.fillRect(0, 0, size, size);
+  bmp.ctx.fillStyle = "#555555";
+  bmp.ctx.fillRect(0, 0, size, size);
+
+  const rowH = 16;
+  const tileW = 18;
+  for (let row = 0; row < size / rowH + 1; row++) {
+    const y = row * rowH;
+    const offset = (row % 2) * (tileW * 0.5);
+    for (let x = -tileW; x < size + tileW; x += tileW) {
+      const shade = r();
+      const rr = 168 + Math.floor(shade * 50);
+      const gg = 72 + Math.floor(shade * 28);
+      const bb = 48 + Math.floor(shade * 16);
+      alb.ctx.fillStyle = "rgb(" + rr + "," + gg + "," + bb + ")";
+      alb.ctx.beginPath();
+      alb.ctx.moveTo(x + offset, y + 3);
+      alb.ctx.lineTo(x + offset + tileW - 2, y + 3);
+      alb.ctx.quadraticCurveTo(x + offset + tileW * 0.5, y + rowH + 5, x + offset, y + 3);
+      alb.ctx.fill();
+      alb.ctx.strokeStyle = "rgba(90,36,24,0.45)";
+      alb.ctx.stroke();
+
+      const bv = 120 + Math.floor(shade * 90);
+      bmp.ctx.fillStyle = "rgb(" + bv + "," + bv + "," + bv + ")";
+      bmp.ctx.beginPath();
+      bmp.ctx.moveTo(x + offset, y + 3);
+      bmp.ctx.lineTo(x + offset + tileW - 2, y + 3);
+      bmp.ctx.quadraticCurveTo(x + offset + tileW * 0.5, y + rowH + 5, x + offset, y + 3);
+      bmp.ctx.fill();
+    }
+  }
+  return {
+    map: finalizeTexture(alb.canvas, { srgb: true, repeatX: 2, repeatY: 2 }),
+    bumpMap: finalizeTexture(bmp.canvas, { srgb: false, repeatX: 2, repeatY: 2 }),
+  };
+}
+
 const terrainTex = createTerrainTextures();
 const illimaniTex = createIllimaniTextures();
 const strataTex = createStrataTextures();
 const pedestalTex = createPedestalWoodTexture();
 const brickTex = createBrickHouseTextures();
 const calaminaTex = createCalaminaRoofTextures();
+const chaletTex = createChaletFacadeTextures();
+const clayTileTex = createClayTileTextures();
 const skyscraperTex = createSkyscraperTextures();
 const asphaltTex = createAsphaltTexture();
 const waterTex = createWaterTextures();
@@ -1170,9 +1297,12 @@ const calaminaMat = new THREE.MeshStandardMaterial({
   metalness: 0.42,
 });
 
-const houseFoundInst = new THREE.InstancedMesh(unitBox, foundMat, houseData.length);
-const houseBodyInst = new THREE.InstancedMesh(unitBox, houseMat, houseData.length);
-const houseRoofInst = new THREE.InstancedMesh(unitBox, calaminaMat, houseData.length);
+const laderaHouses = houseData.filter((b) => !(b.x > 3.6 && b.z > 1.6));
+const zonaSurHouses = houseData.filter((b) => b.x > 3.6 && b.z > 1.6);
+
+const houseFoundInst = new THREE.InstancedMesh(unitBox, foundMat, laderaHouses.length);
+const houseBodyInst = new THREE.InstancedMesh(unitBox, houseMat, laderaHouses.length);
+const houseRoofInst = new THREE.InstancedMesh(unitBox, calaminaMat, laderaHouses.length);
 houseFoundInst.receiveShadow = true;
 houseBodyInst.castShadow = true;
 houseBodyInst.receiveShadow = true;
@@ -1181,7 +1311,7 @@ houseRoofInst.castShadow = true;
 const dummy = new THREE.Object3D();
 const tmpColor = new THREE.Color();
 
-houseData.forEach((b, idx) => {
+laderaHouses.forEach((b, idx) => {
   const fBase = b.yMin - 0.55;
   const fH = b.yMax - fBase + 0.06;
   dummy.position.set(b.x, fBase + fH * 0.5, b.z);
@@ -1211,6 +1341,228 @@ if (houseBodyInst.instanceColor) houseBodyInst.instanceColor.needsUpdate = true;
 houseRoofInst.instanceMatrix.needsUpdate = true;
 if (houseRoofInst.instanceColor) houseRoofInst.instanceColor.needsUpdate = true;
 scene.add(houseFoundInst, houseBodyInst, houseRoofInst);
+
+
+// ---------- Zona Sur chalets (Calacoto / San Miguel / Obrajes / Irpavi) ----------
+function makeGableRoofGeometry() {
+  const shape = new THREE.Shape();
+  shape.moveTo(-0.5, 0);
+  shape.lineTo(0.5, 0);
+  shape.lineTo(0, 1);
+  shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false });
+  geo.translate(0, 0, -0.5);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+const chaletWallColors = [0xf6f0e6, 0xf3e2c4, 0xe7d3b0, 0xe4c2a4, 0xf7f1e8, 0xedd8c2];
+const chaletRoofColors = [0xc45a3a, 0xb55238, 0xa34732, 0xc46a45, 0x9c4634, 0xb85c3e];
+
+const chaletWallMat = new THREE.MeshStandardMaterial({
+  map: chaletTex.map,
+  bumpMap: chaletTex.bumpMap,
+  bumpScale: 0.045,
+  emissive: new THREE.Color(0xffc98a),
+  emissiveMap: chaletTex.emissiveMap,
+  emissiveIntensity: 0.85,
+  roughness: 0.88,
+  metalness: 0.02,
+});
+const chaletRoofMat = new THREE.MeshStandardMaterial({
+  map: clayTileTex.map,
+  bumpMap: clayTileTex.bumpMap,
+  bumpScale: 0.08,
+  roughness: 0.78,
+  metalness: 0.04,
+});
+const chaletStoneMat = new THREE.MeshStandardMaterial({
+  color: 0xb3a394,
+  map: terrainTex.map,
+  bumpMap: terrainTex.bumpMap,
+  bumpScale: 0.06,
+  roughness: 0.94,
+});
+const lawnMat = new THREE.MeshStandardMaterial({ color: 0x5f8f4a, roughness: 0.95 });
+const hedgeMat = new THREE.MeshStandardMaterial({ color: 0x3f6d3a, roughness: 0.92 });
+const chimneyMat = new THREE.MeshStandardMaterial({ color: 0xc9b7a4, roughness: 0.86 });
+const timberMat = new THREE.MeshStandardMaterial({ color: 0x5a3a28, roughness: 0.8 });
+
+const gableIdx = [];
+const hipIdx = [];
+const wingIdx = [];
+const chimneyIdx = [];
+zonaSurHouses.forEach((b, idx) => {
+  if (idx % 3 === 0) hipIdx.push(idx);
+  else gableIdx.push(idx);
+  if (idx % 2 === 0) wingIdx.push(idx);
+  if (idx % 3 !== 1) chimneyIdx.push(idx);
+});
+
+const chaletFoundInst = new THREE.InstancedMesh(unitBox, chaletStoneMat, Math.max(1, zonaSurHouses.length));
+const chaletBodyInst = new THREE.InstancedMesh(unitBox, chaletWallMat, Math.max(1, zonaSurHouses.length));
+const chaletWingInst = new THREE.InstancedMesh(unitBox, chaletWallMat, Math.max(1, wingIdx.length));
+const chaletGableInst = new THREE.InstancedMesh(makeGableRoofGeometry(), chaletRoofMat, Math.max(1, gableIdx.length));
+const chaletHipInst = new THREE.InstancedMesh(new THREE.ConeGeometry(0.72, 1, 4), chaletRoofMat, Math.max(1, hipIdx.length));
+const chaletWingRoofInst = new THREE.InstancedMesh(makeGableRoofGeometry(), chaletRoofMat, Math.max(1, wingIdx.length));
+const chimneyInst = new THREE.InstancedMesh(unitBox, chimneyMat, Math.max(1, chimneyIdx.length));
+const lawnInst = new THREE.InstancedMesh(unitBox, lawnMat, Math.max(1, zonaSurHouses.length));
+const hedgeInst = new THREE.InstancedMesh(unitBox, hedgeMat, Math.max(1, zonaSurHouses.length * 2));
+const porchInst = new THREE.InstancedMesh(unitBox, timberMat, Math.max(1, zonaSurHouses.length));
+
+for (const m of [chaletFoundInst, chaletBodyInst, chaletWingInst, chaletGableInst, chaletHipInst, chaletWingRoofInst, chimneyInst, lawnInst, hedgeInst, porchInst]) {
+  m.castShadow = true;
+  m.receiveShadow = true;
+}
+
+function setInst(mesh, i, x, y, z, sx, sy, sz, rotY) {
+  dummy.position.set(x, y, z);
+  dummy.rotation.set(0, rotY, 0);
+  dummy.scale.set(sx, sy, sz);
+  dummy.updateMatrix();
+  mesh.setMatrixAt(i, dummy.matrix);
+}
+
+zonaSurHouses.forEach((b, idx) => {
+  const w = Math.max(b.w, 0.52) * 1.15;
+  const d = Math.max(b.d, 0.5) * 1.12;
+  const h = Math.max(b.h, 0.58) * 1.05;
+  const rot = b.rotY;
+  const fp = sampleFootprint(b.x, b.z, w * 1.7, d * 1.7);
+  const fBase = fp.yMin - 0.62;
+  const fH = fp.yMax - fBase + 0.05;
+
+  setInst(chaletFoundInst, idx, b.x, fBase + fH * 0.5, b.z, w * 1.08, fH, d * 1.08, rot);
+  setInst(chaletBodyInst, idx, b.x, fp.yMax + h * 0.5, b.z, w, h, d, rot);
+  tmpColor.setHex(chaletWallColors[idx % chaletWallColors.length]);
+  chaletBodyInst.setColorAt(idx, tmpColor);
+
+  const lawnY = fp.yMin + 0.03;
+  setInst(lawnInst, idx, b.x, lawnY, b.z, w * 2.15, 0.045, d * 2.05, rot);
+
+  const cos = Math.cos(rot);
+  const sin = Math.sin(rot);
+  const hedgeOff = d * 1.02;
+  setInst(hedgeInst, idx * 2, b.x + sin * hedgeOff, fp.yMin + 0.09, b.z + cos * hedgeOff, w * 2.05, 0.14, 0.06, rot);
+  setInst(hedgeInst, idx * 2 + 1, b.x - sin * hedgeOff, fp.yMin + 0.09, b.z - cos * hedgeOff, w * 2.05, 0.14, 0.06, rot);
+
+  const porchOff = d * 0.62;
+  setInst(porchInst, idx, b.x + sin * porchOff, fp.yMax + 0.08, b.z + cos * porchOff, w * 0.72, 0.05, d * 0.38, rot);
+});
+
+gableIdx.forEach((src, i) => {
+  const b = zonaSurHouses[src];
+  const w = Math.max(b.w, 0.52) * 1.15;
+  const d = Math.max(b.d, 0.5) * 1.12;
+  const h = Math.max(b.h, 0.58) * 1.05;
+  const roofH = 0.34 + (src % 3) * 0.05;
+  setInst(chaletGableInst, i, b.x, b.yMax + h, b.z, w * 1.28, roofH, d * 1.26, b.rotY);
+  tmpColor.setHex(chaletRoofColors[src % chaletRoofColors.length]);
+  chaletGableInst.setColorAt(i, tmpColor);
+});
+
+hipIdx.forEach((src, i) => {
+  const b = zonaSurHouses[src];
+  const w = Math.max(b.w, 0.52) * 1.15;
+  const d = Math.max(b.d, 0.5) * 1.12;
+  const h = Math.max(b.h, 0.58) * 1.05;
+  const roofH = 0.38;
+  dummy.position.set(b.x, b.yMax + h + roofH * 0.5, b.z);
+  dummy.rotation.set(0, b.rotY + Math.PI / 4, 0);
+  dummy.scale.set(w * 0.95, roofH, d * 0.95);
+  dummy.updateMatrix();
+  chaletHipInst.setMatrixAt(i, dummy.matrix);
+  tmpColor.setHex(chaletRoofColors[(src + 2) % chaletRoofColors.length]);
+  chaletHipInst.setColorAt(i, tmpColor);
+});
+
+wingIdx.forEach((src, i) => {
+  const b = zonaSurHouses[src];
+  const w = Math.max(b.w, 0.52) * 1.15;
+  const d = Math.max(b.d, 0.5) * 1.12;
+  const h = Math.max(b.h, 0.58) * 1.05;
+  const rot = b.rotY;
+  const cos = Math.cos(rot);
+  const sin = Math.sin(rot);
+  const ox = cos * w * 0.62;
+  const oz = -sin * w * 0.62;
+  const wingH = h * 0.72;
+  const wingW = w * 0.62;
+  const wingD = d * 0.78;
+  setInst(chaletWingInst, i, b.x + ox, b.yMax + wingH * 0.5, b.z + oz, wingW, wingH, wingD, rot);
+  tmpColor.setHex(chaletWallColors[(src + 1) % chaletWallColors.length]);
+  chaletWingInst.setColorAt(i, tmpColor);
+  setInst(chaletWingRoofInst, i, b.x + ox, b.yMax + wingH, b.z + oz, wingW * 1.25, 0.26, wingD * 1.22, rot);
+  tmpColor.setHex(chaletRoofColors[(src + 1) % chaletRoofColors.length]);
+  chaletWingRoofInst.setColorAt(i, tmpColor);
+});
+
+chimneyIdx.forEach((src, i) => {
+  const b = zonaSurHouses[src];
+  const w = Math.max(b.w, 0.52) * 1.15;
+  const h = Math.max(b.h, 0.58) * 1.05;
+  const rot = b.rotY;
+  const cos = Math.cos(rot);
+  const sin = Math.sin(rot);
+  const ox = cos * w * 0.22;
+  const oz = -sin * w * 0.22;
+  setInst(chimneyInst, i, b.x + ox, b.yMax + h + 0.28, b.z + oz, 0.1, 0.32, 0.1, rot);
+});
+
+for (const m of [chaletFoundInst, chaletBodyInst, chaletWingInst, chaletGableInst, chaletHipInst, chaletWingRoofInst, chimneyInst, lawnInst, hedgeInst, porchInst]) {
+  m.instanceMatrix.needsUpdate = true;
+  if (m.instanceColor) m.instanceColor.needsUpdate = true;
+}
+if (zonaSurHouses.length) {
+  scene.add(chaletFoundInst, chaletBodyInst, lawnInst, hedgeInst, porchInst);
+  if (wingIdx.length) scene.add(chaletWingInst, chaletWingRoofInst);
+  if (gableIdx.length) scene.add(chaletGableInst);
+  if (hipIdx.length) scene.add(chaletHipInst);
+  if (chimneyIdx.length) scene.add(chimneyInst);
+}
+
+const gardenTrees = [];
+zonaSurHouses.forEach((b, idx) => {
+  const rot = b.rotY;
+  const side = idx % 2 === 0 ? 1 : -1;
+  const dist = 0.72 + (idx % 3) * 0.08;
+  const tx = b.x + Math.cos(rot) * dist * side;
+  const tz = b.z - Math.sin(rot) * dist * side;
+  gardenTrees.push({ x: tx, z: tz, y: terrainHeight(tx, tz), s: 0.72 + (idx % 4) * 0.08, kind: idx % 3 === 0 ? "broad" : "pine" });
+});
+const pineCount = Math.max(1, gardenTrees.filter((g) => g.kind === "pine").length);
+const broadCount = Math.max(1, gardenTrees.filter((g) => g.kind === "broad").length);
+const pineTrunk = new THREE.InstancedMesh(
+  new THREE.CylinderGeometry(0.025, 0.04, 0.28, 5),
+  new THREE.MeshStandardMaterial({ color: 0x6a4630, roughness: 0.9 }),
+  Math.max(1, gardenTrees.length)
+);
+const pineCanopy = new THREE.InstancedMesh(
+  new THREE.ConeGeometry(0.16, 0.62, 7),
+  new THREE.MeshStandardMaterial({ color: 0x2f6b3c, roughness: 0.86, flatShading: true }),
+  pineCount
+);
+const broadCanopy = new THREE.InstancedMesh(
+  new THREE.SphereGeometry(0.2, 8, 6),
+  new THREE.MeshStandardMaterial({ color: 0x4e8a45, roughness: 0.88, flatShading: true }),
+  broadCount
+);
+pineCanopy.castShadow = true;
+broadCanopy.castShadow = true;
+let pineI = 0;
+let broadI = 0;
+gardenTrees.forEach((tr, idx) => {
+  setInst(pineTrunk, idx, tr.x, tr.y + 0.12 * tr.s, tr.z, tr.s, tr.s, tr.s, 0);
+  if (tr.kind === "pine") {
+    setInst(pineCanopy, pineI++, tr.x, tr.y + 0.48 * tr.s, tr.z, tr.s, tr.s * 1.15, tr.s, 0);
+  } else {
+    setInst(broadCanopy, broadI++, tr.x, tr.y + 0.42 * tr.s, tr.z, tr.s * 1.05, tr.s * 0.9, tr.s * 1.05, 0);
+  }
+});
+pineTrunk.instanceMatrix.needsUpdate = true;
+pineCanopy.instanceMatrix.needsUpdate = true;
+broadCanopy.instanceMatrix.needsUpdate = true;
+if (gardenTrees.length) scene.add(pineTrunk, pineCanopy, broadCanopy);
 
 // ---------- Grounded Textured Downtown Skyscrapers ----------
 const towerGroup = new THREE.Group();
@@ -1702,6 +2054,7 @@ function applyTimeMode(mode) {
     hemiLight.intensity = 1.05;
     starMat.opacity = 0;
     houseMat.emissiveIntensity = 0;
+    chaletWallMat.emissiveIntensity = 0;
     stationBodyMat.emissiveIntensity = 0.05;
     towerEmissiveMaterials.forEach((m) => (m.emissiveIntensity = 0));
     floodLightBulbs.forEach((m) => (m.emissiveIntensity = 0.05));
@@ -1719,6 +2072,7 @@ function applyTimeMode(mode) {
     hemiLight.intensity = 0.82;
     starMat.opacity = 0.42;
     houseMat.emissiveIntensity = 0.9;
+    chaletWallMat.emissiveIntensity = 0.95;
     stationBodyMat.emissiveIntensity = 0.7;
     towerEmissiveMaterials.forEach((m) => (m.emissiveIntensity = 0.95));
     floodLightBulbs.forEach((m) => (m.emissiveIntensity = 1.15));
@@ -1736,6 +2090,7 @@ function applyTimeMode(mode) {
     hemiLight.intensity = 0.5;
     starMat.opacity = 0.95;
     houseMat.emissiveIntensity = 1.55;
+    chaletWallMat.emissiveIntensity = 1.45;
     stationBodyMat.emissiveIntensity = 1.25;
     towerEmissiveMaterials.forEach((m) => (m.emissiveIntensity = 1.65));
     floodLightBulbs.forEach((m) => (m.emissiveIntensity = 2.2));
