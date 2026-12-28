@@ -62,16 +62,68 @@
     .dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; }
     input[type="range"] { width: 130px; cursor: pointer; accent-color: #f8fafc; }
   </style>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%232a2448'/%3E%3Cpath d='M2 11 L6 5 L9 9 L11 6 L14 11 Z' fill='%23e7b48a'/%3E%3C/svg%3E" />
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        "three": "./vendor/three.module.js",
+        "three/addons/": "./vendor/addons/"
       }
     }
   </script>
+  <style>
+    #load-error {
+      display: none;
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 20;
+      max-width: min(520px, calc(100% - 32px));
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: rgba(20, 12, 18, 0.94);
+      border: 1px solid rgba(255, 180, 140, 0.45);
+      color: #fff7ed;
+      font-size: 14px;
+      line-height: 1.45;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+    }
+  </style>
+  <script>
+    (function () {
+      function showLoadError(message) {
+        var el = document.getElementById("load-error");
+        if (!el) return;
+        el.textContent = message;
+        el.style.display = "block";
+      }
+      window.__lapazShowLoadError = showLoadError;
+      window.addEventListener("error", function (event) {
+        var msg = (event && (event.message || (event.target && event.target.src))) || "";
+        if (!msg && event && event.target && event.target.tagName === "SCRIPT") {
+          msg = "No se pudo cargar un script de la escena.";
+        }
+        if (!msg) return;
+        showLoadError("No se pudieron cargar los gráficos. " + msg);
+      }, true);
+      window.addEventListener("unhandledrejection", function (event) {
+        var reason = event && event.reason;
+        var msg = reason && (reason.message || String(reason));
+        if (msg) showLoadError("No se pudieron cargar los gráficos. " + msg);
+      });
+      window.addEventListener("load", function () {
+        setTimeout(function () {
+          if (!document.querySelector("#scene-root canvas")) {
+            showLoadError("No se pudieron cargar los gráficos 3D. Prueba recargar la página o activar la aceleración gráfica (WebGL) del navegador.");
+          }
+        }, 6000);
+      });
+    })();
+  </script>
 </head>
 <body>
+  <div id="load-error" role="alert"></div>
   <div id="scene-root"></div>
   <div id="labels-layer"></div>
 
@@ -199,7 +251,15 @@ function getCatenaryPoint(a, b, t, sag) {
 
 // ---------- Scene, Renderer, Camera, Controls ----------
 const container = document.getElementById("scene-root");
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+} catch (err) {
+  if (window.__lapazShowLoadError) {
+    window.__lapazShowLoadError("No se pudo iniciar WebGL en este navegador. Activa la aceleración gráfica e inténtalo de nuevo.");
+  }
+  throw err;
+}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
